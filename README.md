@@ -6,14 +6,53 @@ una confianza, y envía a revisión humana las piezas de confianza intermedia.
 
 Alcance declarado: **(a) Pass/Fail** (ver reporte, sección II).
 
+## Servicio en vivo (túnel público)
+
+| | |
+|---|---|
+| URL del túnel | https://enactment-manicotti-kissing.ngrok-free.dev |
+| Interfaz web | https://enactment-manicotti-kissing.ngrok-free.dev/ui/ |
+| Túnel | ngrok con dominio estático (la URL no cambia al reiniciar) |
+| Credenciales de prueba | Ver la portada del reporte |
+
+Prueba rápida:
+
+```bash
+curl -i https://enactment-manicotti-kissing.ngrok-free.dev/health
+curl -i https://enactment-manicotti-kissing.ngrok-free.dev/info
+curl -i -u <usuario>:<contraseña> https://enactment-manicotti-kissing.ngrok-free.dev/info
+curl -i -u <usuario>:<contraseña> -F "file=@ejemplos/20261111_103556.jpg" https://enactment-manicotti-kissing.ngrok-free.dev/predict
+```
+
+Resultados esperados: `/health` 200, `/info` sin credenciales 401, `/info` con credenciales 200 + JSON,
+`/predict` 200 + veredicto.
+
+Para levantar el túnel (con el servicio corriendo en el puerto 8000):
+
+```powershell
+ngrok http --domain=enactment-manicotti-kissing.ngrok-free.dev 8000
+```
+
 ## Estructura del repositorio
 
 | Carpeta | Contenido |
 |---|---|
 | `imacasa-servicio/` | Servicio de inferencia (FastAPI), interfaz web, Dockerfile y pruebas |
 | `entrenamiento/` | Scripts y métricas del entrenamiento (YOLO11s-cls, versión 7) |
+| `ejemplos/` | Fotos de prueba para `/predict` (OK, defecto, caso dudoso y caso de falla) |
 | `evidencias/` | Respuestas JSON de las pruebas del servicio |
 | `.github/workflows/ci.yml` | CI: linter, pruebas y construcción de la imagen Docker |
+
+## Fotos de ejemplo
+
+Las cuatro fotos son de machetes que el modelo no vio al entrenar.
+
+| Foto | Etiqueta | Veredicto del servicio |
+|---|---|---|
+| `20261111_103644.jpg` | Bueno | OK (0.99) |
+| `20261111_103556.jpg` | Defectuoso | DEFECTO (1.00) |
+| `20261111_103511.jpg` | Defectuoso | DEFECTO (0.81), enviado a revisión |
+| `20261111_103744.jpg` | Defectuoso | OK (0.99): caso de falla, falso PASS |
 
 ## Endpoints de la API
 
@@ -22,8 +61,6 @@ Alcance declarado: **(a) Pass/Fail** (ver reporte, sección II).
 | GET | `/health` | No | Estado del servicio: `{"status": "ok"}` |
 | GET | `/info` | Basic | Equipo, estación, versión, modo, modelo y timestamp |
 | POST | `/predict` | Basic | Recibe una imagen (campo `file`, multipart) y responde el veredicto |
-
-Interfaz web: `http://localhost:8000/ui/` (operario y supervisor, con inicio de sesión).
 
 ## Correr el servicio en local (Windows, PowerShell)
 
@@ -41,6 +78,8 @@ $env:UI_SUPERVISOR_PASSWORD="supervisor-qa"
 
 python -m uvicorn app.main:app --port 8000
 ```
+
+Interfaz local: `http://localhost:8000/ui/` (operario y supervisor, con inicio de sesión).
 
 Pruebas y formato:
 
@@ -60,12 +99,12 @@ docker run -p 8000:8000 \
   imacasa-pc10
 ```
 
-Ejemplo de prueba de la API:
+Ejemplo de prueba local:
 
 ```bash
 curl -i http://localhost:8000/health
 curl -i -u qa:cambia-esta-clave http://localhost:8000/info
-curl -i -u qa:cambia-esta-clave -F "file=@machete.jpg" http://localhost:8000/predict
+curl -i -u qa:cambia-esta-clave -F "file=@ejemplos/20261111_103556.jpg" http://localhost:8000/predict
 ```
 
 ## Reproducir el entrenamiento
