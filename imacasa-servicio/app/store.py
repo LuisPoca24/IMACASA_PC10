@@ -68,6 +68,15 @@ def log_inspection(row: dict, path: Path | None = None) -> None:
         pass  # el registro nunca debe tumbar una inspección
 
 
+def clear_history(path: Path | None = None) -> int:
+    """Borra todas las inspecciones y sus revisiones de QA. Los usuarios se conservan."""
+    with connect(path) as db:
+        n = db.execute("SELECT COUNT(*) FROM inspecciones").fetchone()[0]
+        db.execute("DELETE FROM revisiones")
+        db.execute("DELETE FROM inspecciones")
+    return n
+
+
 # --- Contraseñas (nunca en texto plano): PBKDF2-SHA256 con sal ---------------------------------
 
 def hash_password(password: str, salt: str | None = None) -> tuple[str, str]:

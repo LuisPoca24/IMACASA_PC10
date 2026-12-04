@@ -191,6 +191,19 @@ def inspecciones(desde: str | None = None, hasta: str | None = None, resultado: 
     return {"total": len(rows), "registros": rows[:limit]}
 
 
+@router.delete("/inspecciones")
+def reiniciar_historial(user: dict = Depends(require_role("supervisor"))):
+    """Reinicia el historial: borra inspecciones, revisiones de QA y fotos guardadas."""
+    borradas = store.clear_history()
+    carpeta = store.DATA_DIR / "imagenes"
+    fotos = 0
+    if carpeta.is_dir():
+        for f in carpeta.glob("*.jpg"):
+            f.unlink(missing_ok=True)
+            fotos += 1
+    return {"inspecciones_borradas": borradas, "fotos_borradas": fotos, "por": user["usuario"]}
+
+
 # --- Indicadores (supervisor; el operario recibe los de su turno) ---------------------------------
 
 def _kpis(rows: list[dict]) -> dict:

@@ -178,6 +178,37 @@ def test_ui_flujo_inspeccion_y_revision(client):
     assert [e["demo"] for e in res["estaciones"]] == [True, False, True]
 
 
+def test_reiniciar_historial_solo_supervisor(client):
+    op = _login(client, "operario_pc10", "operario-pc10", "operario").json()["token"]
+    sup = _login(client, "supervisor_qa", "supervisor-qa", "supervisor").json()["token"]
+    H = lambda t: {"Authorization": f"Bearer {t}"}  # noqa: E731
+    for _ in range(2):
+        client.post("/ui/api/inspect", headers=H(op), files={"file": ("m.jpg", jpg(), "image/jpeg")})
+    assert client.delete("/ui/api/inspecciones", headers=H(op)).status_code == 403
+    r = client.delete("/ui/api/inspecciones", headers=H(sup))
+    assert r.status_code == 200 and r.json()["inspecciones_borradas"] == 2 and r.json()["fotos_borradas"] == 2
+    assert client.get("/ui/api/inspecciones", headers=H(sup)).json()["total"] == 0
+    # el login sigue funcionando: los usuarios no se borran
+    assert _login(client, "operario_pc10", "operario-pc10", "operario").status_code == 200
+
+
 def test_ui_sin_sesion(client):
     assert client.get("/ui/api/estado").status_code == 401
     assert client.get("/").status_code == 200  # redirige a la interfaz
+
+
+def test_metricas_desde_confusion():
+    from app.ui import metricas_desde_confusion
+    m = metricas_desde_confusion(tp=6, fn=1, fp=4, tn=4)  # prueba del modelo v7
+    assert m["accuracy"] == round(10 / 15, 4)
+    assert m["precision"] == 0.6 and m["recall"] == round(6 / 7, 4)
+    assert m["f1"] == round(2 * 0.6 * (6 / 7) / (0.6 + 6 / 7), 4)
+    assert m["especificidad"] == 0.5 and m["tasa_falsos_pass"] == round(1 / 7, 4)
+
+
+def test_metricas_solo_supervisor(client):
+    op = _login(client, "operario_pc10", "operario-pc10", "operario").json()["token"]
+    sup = _login(client, "supervisor_qa", "supervisor-qa", "supervisor").json()["token"]
+    assert client.get("/ui/api/metricas", headers={"Authorization": f"Bearer {op}"}).status_code == 403
+    body = client.get("/ui/api/metricas", headers={"Authorization": f"Bearer {sup}"}).json()
+    assert body["modelo"]["version"] == "9.9.9" and "barrido_umbrales" in body

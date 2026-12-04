@@ -206,12 +206,11 @@
   }
 
   function resultCard(last, est) {
-    const m = S.estado.modelo;
     if (!last) {
       return `<section class="card result"><div class="head"><span class="icon-tile">${I.scan}</span>
         <div><div class="eyebrow">Resultado de inspección</div><div class="state" style="font-size:22px">Esperando pieza</div></div></div>
         <div class="facts"><p class="muted">Sube o arrastra una foto del mango del machete para inspeccionarla.</p></div>
-        <div class="note">Umbral de decisión ${m.umbral} · zona de revisión hasta ${m.umbral_revision ?? "—"} · dataset ${esc(m.dataset || "—")}</div></section>`;
+        <div class="note">Coloca el machete con el mango visible y bien iluminado.</div></section>`;
     }
     const conf = (last.confidence || 0) * 100;
     const pdef = last.p_defect != null ? last.p_defect : (last.verdict === "OK" ? 1 - last.confidence : last.confidence);
@@ -223,7 +222,7 @@
           <div><div class="eyebrow">Veredicto del modelo</div><div class="v">${esc(last.verdict)}${est === "REVISION" ? " · enviado a QA por confianza intermedia" : ""}</div></div>
           <div><div class="eyebrow">Confianza del modelo</div><div class="v">${conf.toFixed(1)}%</div>
             <div class="bar"><span style="width:${Math.max(2, conf)}%"></span></div></div>
-          <div><div class="eyebrow">Probabilidad de defecto</div><div class="v">${(pdef * 100).toFixed(1)}% <span class="muted" style="font-weight:400">(umbral ${(m.umbral * 100).toFixed(0)}%)</span></div></div>
+          <div><div class="eyebrow">Probabilidad de defecto</div><div class="v">${(pdef * 100).toFixed(1)}%</div></div>
           <div><div class="eyebrow">Tipo de defecto</div><div class="v muted" style="font-weight:500">Lo confirma QA · el modelo (modo a) solo decide Pass/Fail</div></div>
           <div style="display:flex;gap:24px"><div><div class="eyebrow">Tiempo</div><div class="v">${last.inference_ms} ms</div></div>
             <div><div class="eyebrow">Modelo</div><div class="v">v${esc(last.model_version)}</div></div></div>
@@ -275,7 +274,7 @@
         <div><div class="eyebrow">Resultado</div><div class="v">${statusChip(r)}</div></div>
         <div><div class="eyebrow">Confianza</div><div class="v">${(r.confidence * 100).toFixed(1)}%</div></div>
         <div><div class="eyebrow">Probabilidad de defecto</div><div class="v">${(r.p_defect * 100).toFixed(1)}%</div></div>
-        <div><div class="eyebrow">Umbral aplicado</div><div class="v">${r.threshold}</div></div>
+        ${sup ? `<div><div class="eyebrow">Umbral aplicado</div><div class="v">${r.threshold}</div></div>` : ""}
         <div><div class="eyebrow">Modelo / dataset</div><div class="v">v${esc(r.model_version)} · ${esc(r.dataset_version || "—")}</div></div>
         <div><div class="eyebrow">Tiempo de inferencia</div><div class="v">${r.inference_ms} ms</div></div>
         <div><div class="eyebrow">Fecha y hora</div><div class="v">${esc(r.fecha_local)} ${esc(r.hora_local)}</div></div>
@@ -405,12 +404,39 @@
         <button class="btn btn-primary">Aplicar</button><button type="button" class="btn btn-ghost" id="clr">Limpiar filtros</button>
       </form></section>
       <section class="card"><div class="card-h"><div><div class="eyebrow">Registros de inspección</div><h2>Resultados encontrados</h2></div>
-        <span class="spacer"></span><span class="pill demo">${fmt(ins.total)} registros</span></div>${table(ins.registros, true)}</section>`;
+        <span class="spacer"></span><span class="pill demo">${fmt(ins.total)} registros</span>
+        <button type="button" class="btn btn-ghost" id="reset" style="color:#c92a2a;border-color:#f1aeb5;margin-left:10px">Reiniciar historial</button></div>${table(ins.registros, true)}</section>`;
+  }
+  function confirmReset() {
+    const bg = document.createElement("div"); bg.className = "drawer-bg";
+    bg.style.cssText = "justify-content:center;align-items:center";
+    bg.innerHTML = `<div class="card" role="dialog" aria-label="Reiniciar historial" style="max-width:440px;padding:24px;margin:16px">
+      <div class="eyebrow" style="color:#c92a2a">Acción permanente</div>
+      <h2 style="margin:6px 0 10px">¿Reiniciar el historial?</h2>
+      <p class="muted" style="margin:0 0 18px">Se borrarán todas las inspecciones, sus fotos y las revisiones de QA. Los usuarios no se borran. Esta acción no se puede deshacer.</p>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button type="button" class="btn btn-ghost" id="no">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="si" style="background:#c92a2a;border-color:#c92a2a">Borrar historial</button></div></div>`;
+    document.body.appendChild(bg);
+    const close = () => bg.remove();
+    bg.addEventListener("click", (e) => e.target === bg && close());
+    bg.querySelector("#no").onclick = close;
+    bg.querySelector("#si").onclick = async () => {
+      bg.querySelector("#si").disabled = true;
+      try {
+        const r = await api("/inspecciones", { method: "DELETE" });
+        close(); S.last = null; S.filters = {};
+        toast(`Historial reiniciado · ${fmt(r.inspecciones_borradas)} inspecciones borradas`);
+        render();
+      } catch (err) { close(); toast(`No se pudo reiniciar: ${err.message}`, true); }
+    };
   }
   function bindFilters() {
     const form = $app.querySelector("#flt");
     form.onsubmit = (e) => { e.preventDefault(); S.filters = Object.fromEntries(new FormData(form)); render(); };
     $app.querySelector("#clr").onclick = () => { S.filters = {}; render(); };
+    const reset = $app.querySelector("#reset");
+    if (reset) reset.onclick = confirmReset;
   }
 
   // ---------- Métricas del modelo ----------
