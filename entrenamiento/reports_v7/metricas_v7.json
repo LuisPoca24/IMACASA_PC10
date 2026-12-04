@@ -1,0 +1,68 @@
+{
+  "dataset": {
+    "fotos": 69,
+    "machetes": 12,
+    "por_clase": {
+      "Defectuoso": 39,
+      "Bueno": 30
+    },
+    "prueba_machetes": [
+      "M01",
+      "M02"
+    ],
+    "prueba_fotos": 15
+  },
+  "entrenamiento": {
+    "base": "yolo11s-cls.pt",
+    "imgsz": 320,
+    "epochs": 15,
+    "seed": 42,
+    "aumentacion": {
+      "hsv_h": 0.0,
+      "hsv_s": 0.0,
+      "hsv_v": 0.2,
+      "scale": 0.0,
+      "fliplr": 0.5,
+      "flipud": 0.0,
+      "erasing": 0.0,
+      "auto_augment": null,
+      "mosaic": 0.0,
+      "mixup": 0.0
+    },
+    "preproceso": "relleno a cuadrado"
+  },
+  "umbral": {
+    "umbral": 0.05,
+    "umbral_revision": 0.95,
+    "regla": "ningún umbral logra cero falsos PASS ni recall >= 95 %; se elige el de menor costo (falso PASS = 10 x falso rechazo)"
+  },
+  "validacion_cruzada": {
+    "n": 54,
+    "umbral": 0.05,
+    "falsos_PASS": 7.0,
+    "falsos_rechazos": 12.0,
+    "recall_defecto": 0.78125,
+    "especificidad": 0.45454545454545453,
+    "accuracy": 0.6481481481481481,
+    "confusion": {
+      "real_Defectuoso_pred_DEFECTO": 25,
+      "real_Defectuoso_pred_OK (falso PASS)": 7,
+      "real_Bueno_pred_DEFECTO (falso rechazo)": 12,
+      "real_Bueno_pred_OK": 10
+    },
+    "accuracy_umbral_0.5": 0.5925925925925926,
+    "auc": 0.643
+  },
+  "prueba": {
+    "n": 15,
+    "accuracy": 0.6666666666666666,
+    "confusion": {
+      "real_Defectuoso_pred_DEFECTO": 6,
+      "real_Defectuoso_pred_OK (falso PASS)": 1,
+      "real_Bueno_pred_DEFECTO (falso rechazo)": 4,
+      "real_Bueno_pred_OK": 4
+    },
+    "enviadas_a_revision": 4
+  },
+  "advertencia": "Métricas ilustrativas: pocas fotos y pocos machetes; etiquetas visuales del equipo, no validadas por QA de IMACASA."
+}
