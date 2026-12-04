@@ -274,3 +274,8 @@ Con eso, las revisiones de QA que la interfaz ya guarda se convierten en el fluj
 ## Licencia y uso
 
 Proyecto académico del curso Ingeniería de la IA (Reto IMACASA). Uso interno del equipo.
+
+
+## Documentación
+
+- [Anexo técnico – Inspección visual PC10](docs/IMACASA_PC10.pdf)
