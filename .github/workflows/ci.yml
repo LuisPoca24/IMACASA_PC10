@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+defaults:
+  run:
+    working-directory: imacasa-servicio
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: imacasa-servicio/requirements*.txt
+      - name: Instalar dependencias (PyTorch solo-CPU)
+        run: |
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-dev.txt
+      - name: Linter
+        run: ruff check app tests scripts
+      - name: Pruebas del contrato de la API
+        run: pytest -q
+
+  docker-build:
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir imagen
+        run: docker build -t imacasa-pc10:${{ github.sha }} .
+      - name: Prueba de humo del contenedor
+        run: |
+          docker run -d --name svc -p 8000:8000 -e QA_USER=ci -e QA_PASSWORD=ci imacasa-pc10:${{ github.sha }}
+          for i in $(seq 1 30); do curl -fs localhost:8000/health && break; sleep 2; done
+          curl -fs localhost:8000/health
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/info)" = "401"
+          curl -fs -u ci:ci localhost:8000/info
+          docker logs svc | tail -20

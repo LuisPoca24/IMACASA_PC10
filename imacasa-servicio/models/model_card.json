@@ -1,0 +1,249 @@
+{
+  "name": "yolo11s-cls-pc10-mangos",
+  "version": "0.7.0",
+  "trained_at": "2026-12-03T06:09:47+00:00",
+  "exported_at": "2026-12-03T07:25:45+00:00",
+  "weights": "best.pt",
+  "weights_sha256": "0ad9b618cd68606e",
+  "run": "run_final",
+  "defect_class": "Defectuoso",
+  "threshold": 0.05,
+  "review_upper": 0.95,
+  "threshold_status": "validacion_cruzada",
+  "dataset": {
+    "name": "dataset_PC10_mangos_v7",
+    "files_sha256": "1f32a166fff12fa1",
+    "counts": {
+      "train/Bueno": 22,
+      "train/Defectuoso": 32,
+      "test/Bueno": 8,
+      "test/Defectuoso": 7
+    }
+  },
+  "preprocess": "pad_square",
+  "imgsz": 320,
+  "metrics": {
+    "dataset": {
+      "fotos": 69,
+      "machetes": 12,
+      "por_clase": {
+        "Defectuoso": 39,
+        "Bueno": 30
+      },
+      "prueba_machetes": [
+        "M01",
+        "M02"
+      ],
+      "prueba_fotos": 15
+    },
+    "entrenamiento": {
+      "base": "yolo11s-cls.pt",
+      "imgsz": 320,
+      "epochs": 15,
+      "seed": 42,
+      "aumentacion": {
+        "hsv_h": 0.0,
+        "hsv_s": 0.0,
+        "hsv_v": 0.2,
+        "scale": 0.0,
+        "fliplr": 0.5,
+        "flipud": 0.0,
+        "erasing": 0.0,
+        "auto_augment": null,
+        "mosaic": 0.0,
+        "mixup": 0.0
+      },
+      "preproceso": "relleno a cuadrado"
+    },
+    "umbral": {
+      "umbral": 0.05,
+      "umbral_revision": 0.95,
+      "regla": "ningún umbral logra cero falsos PASS ni recall >= 95 %; se elige el de menor costo (falso PASS = 10 x falso rechazo)"
+    },
+    "validacion_cruzada": {
+      "n": 54,
+      "umbral": 0.05,
+      "falsos_PASS": 7.0,
+      "falsos_rechazos": 12.0,
+      "recall_defecto": 0.78125,
+      "especificidad": 0.45454545454545453,
+      "accuracy": 0.6481481481481481,
+      "confusion": {
+        "real_Defectuoso_pred_DEFECTO": 25,
+        "real_Defectuoso_pred_OK (falso PASS)": 7,
+        "real_Bueno_pred_DEFECTO (falso rechazo)": 12,
+        "real_Bueno_pred_OK": 10
+      },
+      "accuracy_umbral_0.5": 0.5925925925925926,
+      "auc": 0.643
+    },
+    "prueba": {
+      "n": 15,
+      "accuracy": 0.6666666666666666,
+      "confusion": {
+        "real_Defectuoso_pred_DEFECTO": 6,
+        "real_Defectuoso_pred_OK (falso PASS)": 1,
+        "real_Bueno_pred_DEFECTO (falso rechazo)": 4,
+        "real_Bueno_pred_OK": 4
+      },
+      "enviadas_a_revision": 4,
+      "auc": 0.714
+    },
+    "advertencia": "Métricas ilustrativas: pocas fotos y pocos machetes; etiquetas visuales del equipo, no validadas por QA de IMACASA.",
+    "barrido_umbrales": [
+      {
+        "umbral": 0.05,
+        "falsos_PASS": 7,
+        "falsos_rechazos": 12,
+        "recall_defecto": 0.7812,
+        "especificidad": 0.4545,
+        "accuracy": 0.6481
+      },
+      {
+        "umbral": 0.1,
+        "falsos_PASS": 10,
+        "falsos_rechazos": 12,
+        "recall_defecto": 0.6875,
+        "especificidad": 0.4545,
+        "accuracy": 0.5926
+      },
+      {
+        "umbral": 0.15,
+        "falsos_PASS": 11,
+        "falsos_rechazos": 11,
+        "recall_defecto": 0.6562,
+        "especificidad": 0.5,
+        "accuracy": 0.5926
+      },
+      {
+        "umbral": 0.2,
+        "falsos_PASS": 12,
+        "falsos_rechazos": 10,
+        "recall_defecto": 0.625,
+        "especificidad": 0.5455,
+        "accuracy": 0.5926
+      },
+      {
+        "umbral": 0.25,
+        "falsos_PASS": 12,
+        "falsos_rechazos": 8,
+        "recall_defecto": 0.625,
+        "especificidad": 0.6364,
+        "accuracy": 0.6296
+      },
+      {
+        "umbral": 0.3,
+        "falsos_PASS": 13,
+        "falsos_rechazos": 8,
+        "recall_defecto": 0.5938,
+        "especificidad": 0.6364,
+        "accuracy": 0.6111
+      },
+      {
+        "umbral": 0.35,
+        "falsos_PASS": 15,
+        "falsos_rechazos": 7,
+        "recall_defecto": 0.5312,
+        "especificidad": 0.6818,
+        "accuracy": 0.5926
+      },
+      {
+        "umbral": 0.4,
+        "falsos_PASS": 15,
+        "falsos_rechazos": 7,
+        "recall_defecto": 0.5312,
+        "especificidad": 0.6818,
+        "accuracy": 0.5926
+      },
+      {
+        "umbral": 0.45,
+        "falsos_PASS": 16,
+        "falsos_rechazos": 6,
+        "recall_defecto": 0.5,
+        "especificidad": 0.7273,
+        "accuracy": 0.5926
+      },
+      {
+        "umbral": 0.5,
+        "falsos_PASS": 16,
+        "falsos_rechazos": 6,
+        "recall_defecto": 0.5,
+        "especificidad": 0.7273,
+        "accuracy": 0.5926
+      },
+      {
+        "umbral": 0.55,
+        "falsos_PASS": 16,
+        "falsos_rechazos": 6,
+        "recall_defecto": 0.5,
+        "especificidad": 0.7273,
+        "accuracy": 0.5926
+      },
+      {
+        "umbral": 0.6,
+        "falsos_PASS": 16,
+        "falsos_rechazos": 6,
+        "recall_defecto": 0.5,
+        "especificidad": 0.7273,
+        "accuracy": 0.5926
+      },
+      {
+        "umbral": 0.65,
+        "falsos_PASS": 17,
+        "falsos_rechazos": 6,
+        "recall_defecto": 0.4688,
+        "especificidad": 0.7273,
+        "accuracy": 0.5741
+      },
+      {
+        "umbral": 0.7,
+        "falsos_PASS": 17,
+        "falsos_rechazos": 5,
+        "recall_defecto": 0.4688,
+        "especificidad": 0.7727,
+        "accuracy": 0.5926
+      },
+      {
+        "umbral": 0.75,
+        "falsos_PASS": 17,
+        "falsos_rechazos": 5,
+        "recall_defecto": 0.4688,
+        "especificidad": 0.7727,
+        "accuracy": 0.5926
+      },
+      {
+        "umbral": 0.8,
+        "falsos_PASS": 17,
+        "falsos_rechazos": 5,
+        "recall_defecto": 0.4688,
+        "especificidad": 0.7727,
+        "accuracy": 0.5926
+      },
+      {
+        "umbral": 0.85,
+        "falsos_PASS": 19,
+        "falsos_rechazos": 4,
+        "recall_defecto": 0.4062,
+        "especificidad": 0.8182,
+        "accuracy": 0.5741
+      },
+      {
+        "umbral": 0.9,
+        "falsos_PASS": 20,
+        "falsos_rechazos": 4,
+        "recall_defecto": 0.375,
+        "especificidad": 0.8182,
+        "accuracy": 0.5556
+      },
+      {
+        "umbral": 0.95,
+        "falsos_PASS": 21,
+        "falsos_rechazos": 3,
+        "recall_defecto": 0.3438,
+        "especificidad": 0.8636,
+        "accuracy": 0.5556
+      }
+    ]
+  },
+  "notes": "v7: solo fotos originales de planta, division por machete, sin aumentaciones de tono/zoom/borrado. Metricas ilustrativas."
+}
