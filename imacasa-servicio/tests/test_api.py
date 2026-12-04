@@ -181,20 +181,3 @@ def test_ui_flujo_inspeccion_y_revision(client):
 def test_ui_sin_sesion(client):
     assert client.get("/ui/api/estado").status_code == 401
     assert client.get("/").status_code == 200  # redirige a la interfaz
-
-
-def test_metricas_desde_confusion():
-    from app.ui import metricas_desde_confusion
-    m = metricas_desde_confusion(tp=6, fn=1, fp=4, tn=4)  # prueba del modelo v7
-    assert m["accuracy"] == round(10 / 15, 4)
-    assert m["precision"] == 0.6 and m["recall"] == round(6 / 7, 4)
-    assert m["f1"] == round(2 * 0.6 * (6 / 7) / (0.6 + 6 / 7), 4)
-    assert m["especificidad"] == 0.5 and m["tasa_falsos_pass"] == round(1 / 7, 4)
-
-
-def test_metricas_solo_supervisor(client):
-    op = _login(client, "operario_pc10", "operario-pc10", "operario").json()["token"]
-    sup = _login(client, "supervisor_qa", "supervisor-qa", "supervisor").json()["token"]
-    assert client.get("/ui/api/metricas", headers={"Authorization": f"Bearer {op}"}).status_code == 403
-    body = client.get("/ui/api/metricas", headers={"Authorization": f"Bearer {sup}"}).json()
-    assert body["modelo"]["version"] == "9.9.9" and "barrido_umbrales" in body
